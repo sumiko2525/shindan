@@ -1,0 +1,280 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>TIPI-J ビッグファイブ診断</title>
+<meta name="claude:search" content="日本語版Ten Item Personality Inventory（TIPI-J）の10項目に7段階で答えると、ビッグファイブ5特性（外向性・協調性・勤勉性・神経症傾向・開放性）の得点がその場で計算され、レーダーチャートと特性ごとの解説が表示されるアプリ。尺度の項目・逆転項目・採点式・出典も確認できる。性格検査、Big Five、パーソナリティ尺度の自己採点ツール。">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Zen+Kaku+Gothic+New:wght@400;500;700;900&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#ffffff,#10131c);--ink:light-dark(#141824,#eef0f6);--mut:light-dark(#5b6274,#a3a9b8);--line:light-dark(#e3e6ee,#283044);--band:light-dark(#1f2a6b,#1a2152);--card:light-dark(#f6f7fb,#181d2b);--acc:#ffb020;
+--E:#ff6b3d;--A:#21b07a;--C:#2f7cf6;--N:#b54fe0;--O:#f2b705}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.7 "Zen Kaku Gothic New",system-ui,"Hiragino Sans",sans-serif;overflow-x:clip}
+h1,h2,h3{line-height:1.2;margin:0}
+.wrap{max-width:1080px;margin:0 auto;padding:0 18px}
+button{font:inherit;cursor:pointer}
+button:focus-visible,a:focus-visible{outline:3px solid var(--acc);outline-offset:2px}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+
+<style>
+header{background:var(--band);color:#fff;padding:34px 0 26px}
+header h1{font-size:clamp(30px,5vw,46px);font-weight:900;letter-spacing:.01em}
+header p{margin:10px 0 0;color:#c9d0f2;max-width:62ch}
+.dots{display:flex;gap:8px;margin-top:18px;flex-wrap:wrap}
+.dots span{padding:3px 12px;border-radius:99px;font-size:13px;font-weight:700;color:#111}
+nav{display:flex;gap:6px;margin-top:22px}
+nav button{background:transparent;color:#c9d0f2;border:1px solid #4b5596;border-radius:99px;padding:8px 18px;min-height:44px}
+nav button[aria-selected=true]{background:#fff;color:var(--band);border-color:#fff;font-weight:700}
+</style>
+<header>
+ <div class="wrap">
+  <h1>TIPI-J ビッグファイブ診断</h1>
+  <p>10の文が自分にどれくらい当てはまるかを7段階で選ぶと、性格の5つの特性の得点と解説が出ます。所要時間は1〜2分です。</p>
+  <div class="dots">
+   <span style="background:var(--E)">外向性</span><span style="background:var(--A)">協調性</span><span style="background:var(--C);color:#fff">勤勉性</span><span style="background:var(--N);color:#fff">神経症傾向</span><span style="background:var(--O)">開放性</span>
+  </div>
+  <nav role="tablist">
+   <button role="tab" id="tab-test" aria-selected="true">回答する</button>
+   <button role="tab" id="tab-scale" aria-selected="false">尺度について</button>
+  </nav>
+ </div>
+</header>
+
+<style>
+main{padding:26px 0 60px}
+.prog{position:sticky;top:0;z-index:5;background:var(--bg);padding:10px 0;border-bottom:1px solid var(--line)}
+.prog .bar{height:8px;background:var(--line);border-radius:9px;overflow:hidden}
+.prog .bar i{display:block;height:100%;width:0;background:var(--acc);transition:width .3s}
+.prog small{color:var(--mut);font-size:13px}
+.lead{font-size:18px;font-weight:700;margin:22px 0 4px}
+.legend{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:4px;font-size:12px;color:var(--mut);text-align:center;margin:8px 0 6px;line-height:1.3}
+.q{padding:18px 0;border-bottom:1px solid var(--line)}
+.q p{margin:0 0 10px;font-size:17px;font-weight:500}
+.q p b{display:inline-block;width:2em;color:var(--mut);font-weight:700}
+.opts{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:6px}
+.opts button{min-height:48px;border:1.5px solid var(--line);background:var(--card);color:var(--ink);border-radius:10px;font-weight:700;font-size:17px}
+.opts button:hover{border-color:var(--band)}
+.opts button[aria-pressed=true]{background:var(--band);color:#fff;border-color:var(--band)}
+:root[data-theme=dark] .opts button[aria-pressed=true]{background:var(--acc);color:#111;border-color:var(--acc)}
+@media (prefers-color-scheme:dark){:root:not([data-theme=light]) .opts button[aria-pressed=true]{background:var(--acc);color:#111;border-color:var(--acc)}}
+.ends{display:flex;justify-content:space-between;font-size:12px;color:var(--mut);margin-top:4px}
+.act{display:flex;gap:10px;flex-wrap:wrap;margin-top:24px}
+.btn{min-height:48px;padding:0 24px;border-radius:12px;border:0;background:var(--band);color:#fff;font-weight:700}
+.btn:disabled{opacity:.4;cursor:not-allowed}
+.ghost{background:transparent;color:var(--ink);border:1.5px solid var(--line)}
+</style>
+<main>
+<section id="test" class="wrap">
+ <div class="prog"><div class="bar"><i id="pbar"></i></div><small id="ptxt">0 / 10 回答済み</small></div>
+ <p class="lead">私は自分自身のことを……</p>
+ <div class="legend"><span>1<br>全く違うと思う</span><span>2<br>おおよそ違うと思う</span><span>3<br>少し違うと思う</span><span>4<br>どちらでもない</span><span>5<br>少しそう思う</span><span>6<br>まあまあそう思う</span><span>7<br>強くそう思う</span></div>
+ <div id="qs"></div>
+ <div class="act">
+  <button class="btn" id="go" disabled>結果を見る</button>
+  <button class="btn ghost" id="demo">サンプル回答で試す</button>
+  <button class="btn ghost" id="reset">回答をクリア</button>
+ </div>
+
+<style>
+#result{margin-top:40px;scroll-margin-top:20px}
+#result[hidden]{display:none}
+.rhead{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:28px;align-items:center}
+@media(max-width:760px){.rhead{grid-template-columns:minmax(0,1fr)}}
+.rhead h2{font-size:clamp(26px,4vw,38px);font-weight:900}
+.rhead .sum{color:var(--mut);margin:10px 0 0}
+#radar{width:100%;aspect-ratio:1/1;max-width:440px;display:block;margin:0 auto}
+.rows{margin-top:16px;display:grid;gap:10px}
+.row{display:grid;grid-template-columns:6.5em minmax(0,1fr) 3em;gap:10px;align-items:center;font-weight:700}
+.track{height:16px;background:var(--line);border-radius:9px;position:relative}
+.track i{position:absolute;inset:0 auto 0 0;border-radius:9px}
+.track::after{content:"";position:absolute;left:50%;top:-4px;bottom:-4px;border-left:2px dashed var(--mut);opacity:.5}
+.row output{text-align:end;font-size:20px}
+.scalehint{font-size:13px;color:var(--mut);margin-top:6px}
+.cards{display:grid;grid-template-columns:repeat(auto-fit,minmax(300px,1fr));gap:16px;margin-top:30px}
+.card{background:var(--card);border-radius:16px;padding:20px 20px 18px;border-top:6px solid var(--c)}
+.card h3{font-size:21px;display:flex;justify-content:space-between;align-items:baseline;gap:8px}
+.card h3 span{font-size:30px;font-weight:900;color:var(--c)}
+.tag{display:inline-block;margin:8px 0 6px;padding:2px 12px;border-radius:99px;background:var(--c);color:#fff;font-size:13px;font-weight:700}
+.card p{margin:6px 0 0;font-size:15.5px}
+.card .def{color:var(--mut);font-size:14px}
+.card .items{font-size:13px;color:var(--mut);margin-top:10px;border-top:1px solid var(--line);padding-top:8px}
+.note{margin-top:28px;padding:16px 18px;border-left:4px solid var(--acc);background:var(--card);border-radius:0 12px 12px 0;font-size:14.5px}
+#copied{font-size:14px;color:var(--A);align-self:center}
+</style>
+ <section id="result" hidden>
+  <div class="rhead">
+   <div>
+    <h2 id="rtitle">あなたの結果</h2>
+    <p class="sum" id="rsum"></p>
+    <div class="rows" id="rows"></div>
+    <p class="scalehint">得点は1〜7点。点線は理論上の中点（4点）です。</p>
+   </div>
+   <svg id="radar" role="img" aria-label="5特性のレーダーチャート"></svg>
+  </div>
+  <div class="cards" id="cards"></div>
+  <div class="note"><b>読み方の注意</b>　高低の区分（3.0点以下＝低め、5.0点以上＝高め）は中点を基準にした目安で、標準値との比較ではありません。各特性は2項目だけで測るため誤差が大きく、ビッグファイブの特性に良し悪しはありません。診断や選考の判定には使わず、自己理解やふりかえりのきっかけとして使ってください。</div>
+  <div class="act">
+   <button class="btn" id="copy">結果をコピー</button>
+   <button class="btn ghost" id="again">もう一度回答する</button>
+   <span id="copied" aria-live="polite"></span>
+  </div>
+ </section>
+</section>
+
+<style>
+#scale[hidden]{display:none}
+#scale h2{font-size:clamp(24px,3.6vw,34px);font-weight:900;margin-bottom:10px}
+#scale h3{font-size:19px;margin:30px 0 10px}
+#scale p{max-width:72ch}
+table{border-collapse:collapse;width:100%;font-size:15px}
+th,td{border-bottom:1px solid var(--line);padding:9px 8px;text-align:start;vertical-align:top}
+th{font-size:13px;color:var(--mut);font-weight:700}
+.rev{display:inline-block;padding:0 8px;border-radius:6px;background:var(--acc);color:#111;font-size:12px;font-weight:700}
+.chip{display:inline-block;width:10px;height:10px;border-radius:50%;margin-inline-end:6px;vertical-align:middle}
+.formula{display:grid;gap:8px;margin-top:6px}
+.formula div{background:var(--card);padding:10px 14px;border-radius:10px;font-weight:500}
+.formula b{display:inline-block;min-width:6.5em}
+.cite{font-size:14px;color:var(--mut)}
+.cite a{color:inherit}
+@media(max-width:600px){table{font-size:13px}.stack thead{display:none}.stack tr{display:grid;padding-block:10px}.stack td{display:flow-root;border:0;padding:3px 0;padding-inline-start:6em;text-align:start}.stack td::before{content:attr(data-l);float:inline-start;width:5.5em;margin-inline-start:-6em;white-space:normal;color:var(--mut);font-size:12px}.stack td:empty{display:none}.stack tr{border-bottom:1px solid var(--line)}}
+</style>
+<section id="scale" class="wrap" hidden>
+ <h2>TIPI-Jとは</h2>
+ <p>Ten Item Personality Inventory（TIPI）は、Goslingらが作成した、ビッグファイブ（5因子モデル）の5特性を各2項目・計10項目で測る短縮版尺度です。TIPI-Jはその日本語版で、小塩真司・阿部晋吾・カトローニ ピノ（2012）が原著者の許可を得て作成しました。各特性は2項目のみなので内的整合性（α係数）は重視されず、再検査信頼性と、他のビッグファイブ尺度との対応（妥当性）で検証されています。</p>
+
+ <h3>項目と対応する特性</h3>
+ <p class="cite">教示：「1から10までのことばがあなた自身にどのくらい当てはまるかについて、1〜7のうちもっとも適切なものを選んでください。文章全体を総合的に見て、自分にどれだけ当てはまるかを評価してください。」</p>
+ <table class="stack"><thead><tr><th>No.</th><th>項目（私は自分自身のことを……）</th><th>特性</th><th>方向</th></tr></thead><tbody id="itbl"></tbody></table>
+
+ <h3>回答の選択肢</h3>
+ <p>1＝全く違うと思う／2＝おおよそ違うと思う／3＝少し違うと思う／4＝どちらでもない／5＝少しそう思う／6＝まあまあそう思う／7＝強くそう思う</p>
+
+ <h3>採点方法</h3>
+ <p>逆転項目は「8−回答値」に変換し、正項目と平均します。得点範囲は1〜7点です（研究によっては2項目の合計＝2〜14点で示すこともあります）。</p>
+ <div class="formula">
+  <div><b>外向性</b>（項目1 ＋（8 − 項目6））÷ 2</div>
+  <div><b>協調性</b>（（8 − 項目2）＋ 項目7）÷ 2</div>
+  <div><b>勤勉性</b>（項目3 ＋（8 − 項目8））÷ 2</div>
+  <div><b>神経症傾向</b>（項目4 ＋（8 − 項目9））÷ 2</div>
+  <div><b>開放性</b>（項目5 ＋（8 − 項目10））÷ 2</div>
+ </div>
+
+ <h3>使うときのポイント</h3>
+ <p>短時間で実施できる反面、測定誤差は大きく、個人の精密な診断より、集団の傾向をつかむ調査や他の変数との関連を見る研究、研修でのふりかえりの導入に向いています。研究で使う場合は下記の論文を引用してください。中高年者の標準値は岩佐・吉田（2018）が報告しています。</p>
+ <p class="cite">出典：小塩真司・阿部晋吾・カトローニ ピノ（2012）. 日本語版Ten Item Personality Inventory（TIPI-J）作成の試み. パーソナリティ研究, 21(1), 40–52. <a href="https://doi.org/10.2132/personality.21.40">https://doi.org/10.2132/personality.21.40</a><br>
+ 原版：Gosling, S. D., Rentfrow, P. J., & Swann, W. B., Jr. (2003). A very brief measure of the Big-Five personality domains. <i>Journal of Research in Personality</i>, 37, 504–528.<br>
+ 標準値：岩佐一・吉田祐子（2018）. 中高年者における「日本語版Ten-Item Personality Inventory」（TIPI-J）の標準値ならびに性差・年齢差の検討. 日本公衆衛生雑誌, 65(7), 356–363.</p>
+</section>
+</main>
+
+<script>
+{
+const ITEMS=[
+ ["活発で、外向的だと思う","E",0],
+ ["他人に不満をもち、もめごとを起こしやすいと思う","A",1],
+ ["しっかりしていて、自分に厳しいと思う","C",0],
+ ["心配性で、うろたえやすいと思う","N",0],
+ ["新しいことが好きで、変わった考えをもつと思う","O",0],
+ ["ひかえめで、おとなしいと思う","E",1],
+ ["人に気をつかう、やさしい人間だと思う","A",0],
+ ["だらしなく、うっかりしていると思う","C",1],
+ ["冷静で、気分が安定していると思う","N",1],
+ ["発想力に欠けた、平凡な人間だと思う","O",1]];
+const T={
+ E:{n:"外向性",en:"Extraversion",def:"人との関わりや刺激を求め、活動的にエネルギーを外に向ける傾向。",
+  hi:"人と関わることでエネルギーが湧き、場を盛り上げたり積極的に発言したりしやすいタイプです。新しい出会いや変化のある環境で力を発揮しやすい一方、ひとりで集中する作業や静かな時間が続くと物足りなさを感じることもあります。",
+  md:"状況に応じて社交的にも控えめにもなれる、バランスのとれたタイプです。人と過ごす時間とひとりの時間の両方を必要に応じて使い分けられます。",
+  lo:"落ち着いた環境を好み、少人数や一対一の関わりの中で力を発揮しやすいタイプです。じっくり考えてから話す、聞き役に回るといった強みがあります。大人数の場が続くと疲れやすいので、回復の時間を意識的に確保するとよいでしょう。"},
+ A:{n:"協調性",en:"Agreeableness",def:"他者への思いやりや信頼、対立を避けて協力しようとする傾向。",
+  hi:"相手の気持ちに配慮し、協力的な関係を築くのが得意なタイプです。チームの潤滑油として信頼されやすい一方、頼まれごとを断りにくかったり、必要な意見の対立を避けてしまったりすることもあります。",
+  md:"協力的に振る舞いつつ、必要な場面では自分の意見も主張できるタイプです。相手や状況によって寄り添い方と主張のバランスを調整できます。",
+  lo:"率直で、自分の考えをはっきり伝えられるタイプです。周りに流されずに批判的な視点を持てるのは強みです。意図せず相手に厳しく受け取られることもあるため、伝え方を少し意識すると関係が円滑になります。"},
+ C:{n:"勤勉性",en:"Conscientiousness",def:"計画性・自己統制・責任感をもって、目標に向けて着実に取り組む傾向。誠実性とも訳されます。",
+  hi:"計画を立てて着実に物事をやり遂げる、責任感の強いタイプです。周囲からの信頼を得やすい一方、自分にも他人にも厳しくなりすぎたり、予定外の変化にストレスを感じたりすることがあります。",
+  md:"必要なところではきちんと取り組み、ほどほどの柔軟さも持つタイプです。状況に応じて計画性と臨機応変さを使い分けられます。",
+  lo:"柔軟で、その場の状況に合わせて動くことが得意なタイプです。細かな計画に縛られない自由さは強みですが、締め切りや細部の管理が後回しになりがちなら、リマインダーや仕組みに頼るとうまくいきます。"},
+ N:{n:"神経症傾向",en:"Neuroticism",def:"不安・緊張・落ち込みなど、ネガティブな感情を経験しやすい傾向。裏返すと情緒の安定性です。",
+  hi:"物事に敏感で、心配や不安を感じやすいタイプです。リスクに早く気づける、慎重に備えられるという面もあります。ストレスが重なると気分が揺れやすいので、休息や相談できる相手など、自分なりの立て直し方を持っておくと安心です。",
+  md:"ストレスを感じる場面ではそれなりに揺れつつも、おおむね落ち着いて対処できるタイプです。",
+  lo:"プレッシャーの中でも冷静さを保ちやすく、気分が安定しているタイプです。困難な状況でも周りを落ち着かせる存在になれます。一方で、本来注意すべきリスクを軽く見積もらないよう意識するとよいでしょう。"},
+ O:{n:"開放性",en:"Openness",def:"新しい経験やアイデア、芸術や知的な刺激に開かれている傾向。",
+  hi:"好奇心が強く、新しいアイデアや経験を楽しむタイプです。発想力や想像力を活かして変化を生み出すのが得意です。興味が次々と移って一つのことを深めにくいと感じたら、優先順位を決めると力が集中します。",
+  md:"新しいことにも関心を持ちつつ、慣れた方法の良さも大切にできるタイプです。",
+  lo:"実際的で、確かな方法や慣れたやり方を大切にするタイプです。現実的な判断や、決まった手順を安定して回すことに強みがあります。新しい方法を試すときは、小さく試してから広げると取り入れやすくなります。"}};
+const KEYS=["E","A","C","N","O"];
+const LAB=["全く違う","おおよそ違う","少し違う","どちらでもない","少しそう","まあまあそう","強くそう"];
+const KEY="tipij-ans";
+let ans=Array(10).fill(0);
+try{const s=JSON.parse(localStorage.getItem(KEY));if(Array.isArray(s)&&s.length===10)ans=s}catch(e){}
+const $=id=>document.getElementById(id);
+const col=k=>getComputedStyle(document.documentElement).getPropertyValue("--"+k).trim();
+
+$("qs").innerHTML=ITEMS.map((it,i)=>`<div class="q"><p id="q${i}"><b>${i+1}.</b>${it[0]}</p><div class="opts" role="group" aria-labelledby="q${i}">${[1,2,3,4,5,6,7].map(v=>`<button data-i="${i}" data-v="${v}" aria-label="${v}：${LAB[v-1]}" aria-pressed="false">${v}</button>`).join("")}</div><div class="ends"><span>全く違う</span><span>強くそう思う</span></div></div>`).join("");
+
+$("itbl").innerHTML=ITEMS.map((it,i)=>`<tr><td>${i+1}</td><td>${it[0]}</td><td><span class="chip" style="background:var(--${it[1]})"></span>${T[it[1]].n}</td><td>${it[2]?'<span class="rev">逆転</span>':'正'}</td></tr>`).join("");
+
+function save(){try{localStorage.setItem(KEY,JSON.stringify(ans))}catch(e){}}
+function paint(){
+ document.querySelectorAll(".opts button").forEach(b=>b.setAttribute("aria-pressed",ans[b.dataset.i]==b.dataset.v));
+ const n=ans.filter(Boolean).length;
+ $("pbar").style.width=n*10+"%";$("ptxt").textContent=`${n} / 10 回答済み`;
+ $("go").disabled=n<10;
+}
+function scores(){
+ const s={};KEYS.forEach(k=>{const v=ITEMS.map((it,i)=>[it,ans[i]]).filter(([it])=>it[1]===k).map(([it,a])=>it[2]?8-a:a);s[k]=(v[0]+v[1])/2});return s;
+}
+const band=v=>v<=3?"lo":v>=5?"hi":"md";
+const bandName={hi:"高め",md:"中程度",lo:"低め"};
+const fmt=v=>v.toFixed(1);
+
+function radar(s){
+ const svg=$("radar"),W=svg.clientWidth||400,c=W/2,R=W*0.33;
+ const pt=(i,r)=>{const a=-Math.PI/2+i*2*Math.PI/5;return[c+r*Math.cos(a),c+r*Math.sin(a)]};
+ let g="";
+ for(let l=1;l<=7;l++){g+=`<polygon points="${KEYS.map((k,i)=>pt(i,R*l/7).join(",")).join(" ")}" fill="none" stroke="currentColor" stroke-opacity="${l===4?.45:.15}" ${l===4?'stroke-dasharray="4 4"':''}/>`}
+ KEYS.forEach((k,i)=>{const[x,y]=pt(i,R);g+=`<line x1="${c}" y1="${c}" x2="${x}" y2="${y}" stroke="currentColor" stroke-opacity=".15"/>`});
+ g+=`<polygon points="${KEYS.map((k,i)=>pt(i,R*s[k]/7).join(",")).join(" ")}" fill="${col("acc")}" fill-opacity=".28" stroke="${col("acc")}" stroke-width="3" stroke-linejoin="round"/>`;
+ KEYS.forEach((k,i)=>{const[x,y]=pt(i,R*s[k]/7);g+=`<circle cx="${x}" cy="${y}" r="7" fill="${col(k)}" stroke="var(--bg)" stroke-width="2"/>`;
+  const[lx,ly]=pt(i,R+W*0.1);g+=`<text x="${lx}" y="${ly-4}" text-anchor="middle" font-size="${Math.max(13,W*0.036)}" font-weight="700" fill="currentColor">${T[k].n}</text><text x="${lx}" y="${ly+W*0.045}" text-anchor="middle" font-size="${Math.max(14,W*0.045)}" font-weight="900" fill="${col(k)}">${fmt(s[k])}</text>`});
+ svg.setAttribute("viewBox",`0 0 ${W} ${W}`);svg.innerHTML=g;
+}
+let last=null;
+function show(sc=true){
+ const s=scores();last=s;
+ const sorted=[...KEYS].sort((a,b)=>s[b]-s[a]);
+ const top=sorted[0],bot=sorted[4];
+ $("rsum").textContent=s[top]===s[bot]?"5つの特性がほぼ同じ水準です。":`いちばん高いのは「${T[top].n}」（${fmt(s[top])}点）、いちばん低いのは「${T[bot].n}」（${fmt(s[bot])}点）でした。`;
+ $("rows").innerHTML=KEYS.map(k=>`<div class="row"><span>${T[k].n}</span><div class="track"><i style="width:${(s[k]-1)/6*100}%;background:var(--${k})"></i></div><output>${fmt(s[k])}</output></div>`).join("");
+ $("cards").innerHTML=KEYS.map((k,idx)=>{const b=band(s[k]);const its=ITEMS.map((it,i)=>[it,i]).filter(([it])=>it[1]===k).map(([it,i])=>`項目${i+1}${it[2]?"（逆転）":""}：${ans[i]}`).join("　");
+  return `<article class="card" style="--c:var(--${k})"><h3>${T[k].n}<span>${fmt(s[k])}</span></h3><div class="def">${T[k].en}｜${T[k].def}</div><span class="tag">${bandName[b]}</span><p>${T[k][b]}</p><div class="items">${its}</div></article>`}).join("");
+ $("result").hidden=false;radar(s);
+ if(sc)$("result").scrollIntoView({behavior:"smooth"});
+}
+const ro=new ResizeObserver(()=>{if(last)radar(last)});ro.observe($("radar"));
+
+$("qs").addEventListener("click",e=>{const b=e.target.closest("button[data-v]");if(!b)return;ans[+b.dataset.i]=+b.dataset.v;save();paint();
+ const nx=document.getElementById("q"+(+b.dataset.i+1));if(nx&&!ans[+b.dataset.i+1]&&window.innerWidth<900)nx.scrollIntoView({behavior:"smooth",block:"center"});});
+$("go").onclick=()=>show();
+$("demo").onclick=()=>{ans=[5,2,4,5,6,3,6,4,3,2];save();paint();show()};
+$("reset").onclick=()=>{ans=Array(10).fill(0);save();paint();$("result").hidden=true;last=null};
+$("again").onclick=()=>{ans=Array(10).fill(0);save();paint();$("result").hidden=true;last=null;$("test").scrollIntoView({behavior:"smooth"})};
+$("copy").onclick=async()=>{const s=last;if(!s)return;
+ const txt="TIPI-J 結果（1〜7点）\n"+KEYS.map(k=>`${T[k].n}：${fmt(s[k])}（${bandName[band(s[k])]}）`).join("\n")+"\n回答："+ans.join(",");
+ try{await navigator.clipboard.writeText(txt);$("copied").textContent="コピーしました"}catch(e){$("copied").textContent="コピーできませんでした"}};
+
+function tab(t){const test=t==="test";$("test").hidden=!test;$("scale").hidden=test;$("tab-test").setAttribute("aria-selected",test);$("tab-scale").setAttribute("aria-selected",!test);if(location.hash!=="#"+(test?"":"scale"))history.replaceState(null,"",test?location.pathname+location.search:"#scale")}
+$("tab-test").onclick=()=>tab("test");$("tab-scale").onclick=()=>tab("scale");
+if(location.hash==="#scale")tab("scale");
+window.addEventListener("hashchange",()=>tab(location.hash==="#scale"?"scale":"test"));
+paint();
+if(ans.every(Boolean))show(false);
+}
+</script>
+</body>
+</html>

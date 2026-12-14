@@ -1,0 +1,244 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>APS診断</title>
+<meta name="claude:search" content="キャリアデザイン入門の準備課題で使うAPS診断（24項目・5段階）に回答すると、自律性・自己中心性・向社会性・依存抑制性・自己受容の5つの得点が自動計算され、上位2つの組み合わせによる型、高低の目安、項目ごとの内訳が表示されるアプリ。採点式と項目の対応表も確認できる。自己理解のためのパーソナリティ自己診断ツール。">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Zen+Kaku+Gothic+New:wght@400;500;700;900&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#ffffff,#0f1714);--ink:light-dark(#13201b,#ecf3ef);--mut:light-dark(#566660,#9fb0a9);--line:light-dark(#e1e8e5,#26342e);--band:light-dark(#0d5c4a,#0b3f33);--card:light-dark(#f4f8f6,#16211d);--acc:#ffb020;
+--A:#ff6b3d;--B:#b54fe0;--C:#21b07a;--D:#2f7cf6;--E:#f2b705}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.7 "Zen Kaku Gothic New",system-ui,"Hiragino Sans",sans-serif;overflow-x:clip}
+h1,h2,h3{line-height:1.2;margin:0}
+.wrap{max-width:1080px;margin:0 auto;padding:0 18px}
+button{font:inherit;cursor:pointer}
+button:focus-visible,a:focus-visible{outline:3px solid var(--acc);outline-offset:2px}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+
+<style>
+header{background:var(--band);color:#fff;padding:34px 0 26px}
+header h1{font-size:clamp(30px,5vw,46px);font-weight:900}
+header p{margin:10px 0 0;color:#cfe6dd;max-width:62ch}
+.dots{display:flex;gap:8px;margin-top:18px;flex-wrap:wrap}
+.dots span{padding:3px 12px;border-radius:99px;font-size:13px;font-weight:700;color:#111}
+nav{display:flex;gap:6px;margin-top:22px}
+nav button{background:transparent;color:#cfe6dd;border:1px solid #3d8a76;border-radius:99px;padding:8px 18px;min-height:44px}
+nav button[aria-selected=true]{background:#fff;color:var(--band);border-color:#fff;font-weight:700}
+</style>
+<header>
+ <div class="wrap">
+  <h1>APS診断</h1>
+  <p>24の質問それぞれについて、日頃の自分を思い起こしてどの程度あてはまるかを5段階で選んでください。全部答えると、5つの因子の得点と「型」が自動で表示されます。</p>
+  <div class="dots" id="dots"></div>
+  <nav role="tablist">
+   <button role="tab" id="tab-test" aria-selected="true">回答する</button>
+   <button role="tab" id="tab-scale" aria-selected="false">採点方法</button>
+  </nav>
+ </div>
+</header>
+
+<style>
+main{padding:26px 0 60px}
+.prog{position:sticky;top:0;z-index:5;background:var(--bg);padding:10px 0;border-bottom:1px solid var(--line)}
+.prog .bar{height:8px;background:var(--line);border-radius:9px;overflow:hidden}
+.prog .bar i{display:block;height:100%;width:0;background:var(--acc);transition:width .3s}
+.prog small{color:var(--mut);font-size:13px}
+.lead{font-size:18px;font-weight:700;margin:22px 0 4px}
+.legend{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:4px;font-size:12px;color:var(--mut);text-align:center;margin:8px 0 6px;line-height:1.3}
+.q{padding:16px 0;border-bottom:1px solid var(--line)}
+.q p{margin:0 0 10px;font-size:17px;font-weight:500;display:flex;gap:6px}
+.q p b{flex:none;width:2em;color:var(--mut)}
+.opts{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:6px;max-width:560px}
+.opts button{min-height:48px;border:1.5px solid var(--line);background:var(--card);color:var(--ink);border-radius:10px;font-weight:700;font-size:17px}
+.opts button:hover{border-color:var(--band)}
+.opts button[aria-pressed=true]{background:var(--band);color:#fff;border-color:var(--band)}
+.ends{display:flex;justify-content:space-between;font-size:12px;color:var(--mut);margin-top:4px;max-width:560px}
+.act{display:flex;gap:10px;flex-wrap:wrap;margin-top:24px}
+.btn{min-height:48px;padding:0 24px;border-radius:12px;border:0;background:var(--band);color:#fff;font-weight:700}
+.btn:disabled{opacity:.4;cursor:not-allowed}
+.ghost{background:transparent;color:var(--ink);border:1.5px solid var(--line)}
+</style>
+<main>
+<section id="test" class="wrap">
+ <div class="prog"><div class="bar"><i id="pbar"></i></div><small id="ptxt">0 / 24 回答済み</small></div>
+ <p class="lead">私は、</p>
+ <div class="legend" style="max-width:560px"><span>1<br>ほとんどそう思わない</span><span>2<br>あまりそう思わない</span><span>3<br>少しそう思う</span><span>4<br>わりとそう思う</span><span>5<br>非常にそう思う</span></div>
+ <div id="qs"></div>
+ <div class="act">
+  <button class="btn" id="go" disabled>結果を見る</button>
+  <button class="btn ghost" id="demo">サンプル回答で試す</button>
+  <button class="btn ghost" id="reset">回答をクリア</button>
+ </div>
+
+<style>
+#result{margin-top:40px;scroll-margin-top:20px}
+#result[hidden]{display:none}
+.type{background:var(--band);color:#fff;border-radius:18px;padding:22px 24px}
+.type small{font-size:14px;color:#cfe6dd}
+.type h2{font-size:clamp(30px,5.5vw,50px);font-weight:900;margin-top:4px}
+.type .sum{color:#cfe6dd}
+.advice{margin:16px 0 0;padding-inline-start:1.3em;max-width:760px}
+.advice li{margin:4px 0}
+.bd{display:inline-block;font-style:normal;margin-top:6px;padding:1px 12px;border-radius:99px;background:var(--c);color:#fff;font-size:13px;font-weight:700}
+.sum{color:var(--mut);margin:10px 0 0}
+.rows{margin-top:20px;display:grid;gap:14px;max-width:760px}
+.row{display:grid;grid-template-columns:9.5em minmax(0,1fr) 3.2em;gap:12px;align-items:center}
+.row span{font-weight:700;line-height:1.3}
+.row span small{display:block;font-weight:400;color:var(--mut);font-size:13px}
+.track{height:22px;background:var(--line);border-radius:11px;position:relative;overflow:hidden}
+.track i{position:absolute;inset:0 auto 0 0;border-radius:11px}
+.row output{text-align:end;font-size:24px;font-weight:900}
+.hint{font-size:13px;color:var(--mut);margin-top:8px}
+.cards{display:grid;grid-template-columns:repeat(auto-fit,minmax(300px,1fr));gap:16px;margin-top:30px}
+.card{background:var(--card);border-radius:16px;padding:18px 20px;border-top:6px solid var(--c)}
+.card h3{font-size:19px;display:flex;justify-content:space-between;align-items:baseline;gap:8px}
+.card h3 span{font-size:28px;font-weight:900;color:var(--c)}
+.card p{margin:6px 0 0;font-size:15px}
+.card ul{margin:10px 0 0;padding:0;list-style:none;font-size:14px;border-top:1px solid var(--line)}
+.card li{display:grid;grid-template-columns:minmax(0,1fr) 2em;gap:8px;padding:5px 0;border-bottom:1px solid var(--line)}
+.card li b{text-align:end}
+.note{margin-top:28px;padding:16px 18px;border-left:4px solid var(--acc);background:var(--card);border-radius:0 12px 12px 0;font-size:14.5px}
+.mode{display:flex;gap:6px;flex-wrap:wrap;margin-top:14px;align-items:center;font-size:14px}
+.mode button{min-height:40px;padding:0 14px;border-radius:99px;border:1.5px solid var(--line);background:transparent;color:var(--ink)}
+.mode button[aria-pressed=true]{background:var(--ink);color:var(--bg);border-color:var(--ink);font-weight:700}
+#copied{font-size:14px;color:var(--C);align-self:center}
+</style>
+ <section id="result" hidden>
+  <div class="type"><small>あなたの型</small><h2><span id="rtype"></span>型</h2><p class="sum" id="rsum"></p></div>
+  <ul class="advice" id="advice"></ul>
+  <div class="rows" id="rows"></div>
+  <p class="hint" id="hint"></p>
+  <div class="cards" id="cards"></div>
+  <div class="note"><b>読み方</b>　高（4.0以上）／やや高（3.5〜3.9）／中間（3.0〜3.4）／やや低（2.5〜2.9）／低（2.4未満）。スコアの中間の値は、傾向がはっきりしないことを示します。授業での解説とあわせて読んでください。</div>
+  <div class="act">
+   <button class="btn" id="copy">結果をコピー</button>
+   <button class="btn ghost" id="again">もう一度回答する</button>
+   <span id="copied" aria-live="polite"></span>
+  </div>
+ </section>
+</section>
+
+<style>
+#scale[hidden]{display:none}
+#scale h2{font-size:clamp(24px,3.6vw,34px);font-weight:900;margin-bottom:10px}
+#scale h3{font-size:19px;margin:30px 0 10px}
+#scale p{max-width:72ch}
+table{border-collapse:collapse;width:100%;font-size:15px}
+th,td{border-bottom:1px solid var(--line);padding:8px;text-align:start;vertical-align:top}
+th{font-size:13px;color:var(--mut)}
+.chip{display:inline-block;width:10px;height:10px;border-radius:50%;margin-inline-end:6px;vertical-align:middle}
+.formula{display:grid;gap:8px}
+.formula div{background:var(--card);padding:10px 14px;border-radius:10px}
+.formula b{display:inline-block;min-width:3em}
+.warn{border-left:4px solid var(--acc);padding:12px 16px;background:var(--card);border-radius:0 12px 12px 0}
+@media(max-width:600px){table{font-size:13px}.stack thead{display:none}.stack tr{display:grid;padding-block:10px;border-bottom:1px solid var(--line)}.stack td{display:flow-root;border:0;padding:3px 0;padding-inline-start:6em}.stack td::before{content:attr(data-l);float:inline-start;width:5.5em;margin-inline-start:-6em;color:var(--mut);font-size:12px}.stack td:empty{display:none}}
+</style>
+<section id="scale" class="wrap" hidden>
+ <h2>採点方法</h2>
+ <p>元のExcel（準備課題1「自己理解のための診断」シート1）の計算式を読み取り、Dのみ他の因子と同じ基準に修正しています。逆転項目はなく、各尺度は該当項目の回答値（1〜5）の平均です。</p>
+ <div class="formula">
+  <div><b>A</b>（項目4＋8＋12＋16＋20）÷ 5</div>
+  <div><b>B</b>（項目2＋6＋10＋14＋18）÷ 5</div>
+  <div><b>C</b>（項目3＋7＋11＋15＋19）÷ 5</div>
+  <div><b>E</b>（項目22＋23＋24）÷ 3</div>
+  <div><b>D</b>（項目5＋9＋13＋17＋21）÷ 5</div>
+ </div>
+ <h3>得点の目安と型</h3>
+ <p>高（4.0以上）／やや高（3.5〜3.9）／中間（3.0〜3.4）／やや低（2.5〜2.9）／低（2.4未満）。中間の値は傾向がはっきりしないことを示します。A〜Dのうち数値の上位2つの組み合わせで型を表します（例：［自律－自己中心］型）。自律性と向社会性の両方が高い人が社会的に望ましい特性とされ、自己中心性と依存抑制性が高い人は意識化して態度をコントロールすることが推奨されます。E（自己受容）が高い人は自分の型を受け入れており、低い人はこのままの自己、あるいはこのような自分にならしめている状況を変えたいという意識があります。</p>
+ <h3>元のExcelとの違い</h3>
+ <div class="warn">
+  <p style="margin:0">・元のExcelではDの式が <code>=(J17+J21+J25+J29+L33+J33)/5</code> となっており、Eの得点まで足して5で割っていました。このアプリでは他の因子と同じ基準にそろえ、項目5・9・13・17・21の平均で計算しています。そのため、Dの値はExcelとは異なります。</p>
+  <p style="margin:8px 0 0">・項目1「どこでも自分を飾らず、自分らしくふるまっている」は、元のExcelでもどの因子の計算にも使われていません。</p>
+ </div>
+ <h3>項目と尺度の対応</h3>
+ <table class="stack"><thead><tr><th>No.</th><th>項目（私は、）</th><th>尺度</th></tr></thead><tbody id="itbl"></tbody></table>
+</section>
+</main>
+
+<script>
+{
+const Q=["どこでも自分を飾らず、自分らしくふるまっている","何事も独断で決めてしまうことが多い","周囲との調和を重んじる","周りが反対意見でも自分が正しいと信じることはきちんと主張する","皆で何かを決める場合、周りの人の意見に合わせることが多い","周りのことを考えず、自分の思ったままに行動することがある","他人と接するときはその人の気持ちになり、気を配る","普段から「自分はこうしたい」というシグナルを周囲に発している","何かをやったり意見をするとき、周囲の人の顔色をうかがうことが多い","自分の意見を通すために人とぶつかってもわりと平気だ","他者の手伝いや協力を進んでする","自分の才能や個性の活かし方がわかっている","仲間との間では、意見の不一致が生じないようにしている","皆が賛同していることでも、自分の意にそぐわないことは基本的にやりたくない","公共心は高いほうだ（社会のルールを守り、社会や人への貢献意識が強い）","自分が満足していれば人が何を言おうと気にならない","周囲の誰が誰に好意をもって誰を嫌っているかに敏感なほうだ","興味のない活動には、取り組むふりをしてこっそり手を抜いている","人とのつながりを大切にしている","他人と違っていたり、個性的であることを好む","困難にぶつかると、自力でなんとかするよりつい人に頼ってしまう","今の自分のままでいいと思っている","自分にはいろいろな良い素質があると思う","自分のことを好ましく感じる"];
+const S={
+ A:{n:"自律性",t:"自律",items:[4,8,12,16,20],d:"（高）自己信頼が高く、行動が自律的・自己決定的。自制心があり、周囲に惑わされない。"},
+ B:{n:"自己中心性",t:"自己中心",items:[2,6,10,14,18],d:"（高）独善的な判断で行動したり、他者・社会と関わるスタンスは自分本位で独善的。"},
+ C:{n:"向社会性",t:"向社会",items:[3,7,11,15,19],d:"（高）親切で協調的。公共心があり、自分同等かそれ以上に他者を尊重し・集団の利益に配慮する。"},
+ D:{n:"依存抑制性",t:"依存抑制",items:[5,9,13,17,21],d:"（高）他者・集団との関わり方が未成熟で、過度に自分を抑制したり他者に依存的に接する。"},
+ E:{n:"自己受容",t:"自己受容",items:[22,23,24],d:"（高）自分はこのままでいい、うまくやってゆけるという自己信頼と自己安定性の感覚。"}};
+const T4=["A","B","C","D"];
+const band=v=>v>=4?"高":v>=3.5?"やや高":v>=3?"中間":v>=2.5?"やや低":"低";
+const K=["A","B","C","D","E"];
+const LAB=["ほとんどそう思わない","あまりそう思わない","少しそう思う","わりとそう思う","非常にそう思う"];
+const KEY="aps-ans";
+let ans=Array(24).fill(0),last=null;
+try{const s=JSON.parse(localStorage.getItem(KEY));if(Array.isArray(s)&&s.length===24)ans=s }catch(e){}
+const $=id=>document.getElementById(id);
+const which=n=>K.find(k=>S[k].items.includes(n));
+
+$("dots").innerHTML=K.map(k=>`<span style="background:var(--${k});${k==="B"||k==="D"?"color:#fff":""}">${k} ${S[k].n}</span>`).join("");
+$("qs").innerHTML=Q.map((t,i)=>`<div class="q"><p id="q${i}"><b>${i+1}.</b><span>${t}</span></p><div class="opts" role="group" aria-labelledby="q${i}">${[1,2,3,4,5].map(v=>`<button data-i="${i}" data-v="${v}" aria-label="${v}：${LAB[v-1]}" aria-pressed="false">${v}</button>`).join("")}</div><div class="ends"><span>ほとんどそう思わない</span><span>非常にそう思う</span></div></div>`).join("");
+$("itbl").innerHTML=Q.map((t,i)=>{const k=which(i+1);return `<tr><td data-l="No.">${i+1}</td><td data-l="項目">${t}</td><td data-l="尺度">${k?`<span class="chip" style="background:var(--${k})"></span>${k} ${S[k].n}`:"（計算に使われない）"}</td></tr>`}).join("");
+
+function save(){try{localStorage.setItem(KEY,JSON.stringify(ans)) }catch(e){}}
+function paint(){
+ document.querySelectorAll(".opts button").forEach(b=>b.setAttribute("aria-pressed",ans[b.dataset.i]==b.dataset.v));
+ const n=ans.filter(Boolean).length;
+ $("pbar").style.width=n/24*100+"%";$("ptxt").textContent=`${n} / 24 回答済み`;
+ $("go").disabled=n<24;
+}
+const a=n=>ans[n-1];
+function scores(){
+ const s={};
+ s.A=(a(4)+a(8)+a(12)+a(16)+a(20))/5;
+ s.B=(a(2)+a(6)+a(10)+a(14)+a(18))/5;
+ s.C=(a(3)+a(7)+a(11)+a(15)+a(19))/5;
+ s.E=(a(22)+a(23)+a(24))/3;
+ s.D=(a(5)+a(9)+a(13)+a(17)+a(21))/5;
+ return s;
+}
+const r2=v=>Math.round(v*100)/100;
+const fmt=v=>r2(v).toFixed(2).replace(/0$/,"");
+function show(sc=true){
+ const s=scores();last=s;
+ const top=[...T4].sort((x,y)=>s[y]-s[x]);
+ $("rtype").textContent=`${S[top[0]].t}－${S[top[1]].t}`;
+ const tie=s[top[1]]===s[top[2]]?`「${S[top[1]].t}」と「${S[top[2]].t}」が同点（${fmt(s[top[1]])}点）です。どちらを2番目にするか、自分に近いほうを選んでください。`:"";
+ $("rsum").textContent=`A〜Dのうち、得点の高い上位2つの組み合わせです。${tie}`;
+ const ae=[];
+ if(s.A>=3.5&&s.C>=3.5)ae.push("自律性と向社会性の両方が高めです。社会的に望ましい特性とされる組み合わせです。");
+ const bd=T4.filter(k=>(k==="B"||k==="D")&&s[k]>=3.5);
+ if(bd.length)ae.push(`${bd.map(k=>S[k].n).join("と")}が高めです。意識化して態度をコントロールすることが推奨されます。`);
+ ae.push(s.E>=3.5?"自己受容が高めです。自分の型（タイプ）を受け入れている状態です。":s.E<3?"自己受容が低めです。このままの自己、あるいはこのような自分にならしめている状況を変えたいという意識がある状態です。":"自己受容は中間です。傾向ははっきりしていません。");
+ $("advice").innerHTML=ae.map(t=>`<li>${t}</li>`).join("");
+ $("rows").innerHTML=K.map(k=>`<div class="row"><span>${k} ${S[k].n}<small>${band(s[k])}</small></span><div class="track"><i style="width:${Math.min(100,(s[k]-1)/4*100)}%;background:var(--${k})"></i></div><output>${fmt(s[k])}</output></div>`).join("");
+ $("hint").textContent="得点はいずれも1〜5点です。";
+ $("cards").innerHTML=K.map(k=>`<article class="card" style="--c:var(--${k})"><h3>${k} ${S[k].n}<span>${fmt(s[k])}</span></h3><em class="bd">${band(s[k])}</em><p>${S[k].d}</p><ul>${S[k].items.map(n=>`<li><span>${n}. ${Q[n-1]}</span><b>${a(n)}</b></li>`).join("")}</ul></article>`).join("");
+ $("result").hidden=false;
+ if(sc)$("result").scrollIntoView({behavior:"smooth"});
+}
+$("qs").addEventListener("click",e=>{const b=e.target.closest("button[data-v]");if(!b)return;const i=+b.dataset.i;ans[i]=+b.dataset.v;save();paint();
+ const nx=$("q"+(i+1));if(nx&&!ans[i+1]&&window.innerWidth<900)nx.scrollIntoView({behavior:"smooth",block:"center"})});
+$("go").onclick=()=>show();
+$("demo").onclick=()=>{ans=Array.from({length:24},(_,i)=>i%5+1);save();paint();show()};
+const clear=()=>{ans=Array(24).fill(0);save();paint();$("result").hidden=true;last=null};
+$("reset").onclick=clear;
+$("again").onclick=()=>{clear();$("test").scrollIntoView({behavior:"smooth"})};
+$("copy").onclick=async()=>{if(!last)return;
+ const t="APS診断 結果"+"\n型：["+$("rtype").textContent+"]型\n"+K.map(k=>`${k} ${S[k].n}：${fmt(last[k])}（${band(last[k])}）`).join("\n")+"\n回答："+ans.join(",");
+ try{await navigator.clipboard.writeText(t);$("copied").textContent="コピーしました"}catch(e){$("copied").textContent="コピーできませんでした"}};
+function tab(t){const test=t==="test";$("test").hidden=!test;$("scale").hidden=test;$("tab-test").setAttribute("aria-selected",test);$("tab-scale").setAttribute("aria-selected",!test);history.replaceState(null,"",test?location.pathname+location.search:"#scale")}
+$("tab-test").onclick=()=>tab("test");$("tab-scale").onclick=()=>tab("scale");
+if(location.hash==="#scale")tab("scale");
+window.addEventListener("hashchange",()=>tab(location.hash==="#scale"?"scale":"test"));
+paint();
+if(ans.every(Boolean))show(false);
+}
+</script>
+</body>
+</html>
